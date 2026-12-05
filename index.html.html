@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParkirSmart - Sistem Manajemen Parkir</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f8fafc;--pri:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#0f172a;color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:1120px;margin:auto;padding:0 20px;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.logo{background:var(--pri);border-radius:8px;width:32px;height:32px;display:grid;place-items:center;font-size:16px}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cbd5e1;padding:8px 14px;border-radius:8px;font:600 14px system-ui;cursor:pointer}
+nav button.on{background:var(--pri);color:#fff}
+#who{font-size:12px;color:#cbd5e1;margin-left:8px}
+main{max-width:1120px;margin:auto;padding:24px 20px}
+.pg{display:none}.pg.on{display:block}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:20px}
+.grid .card{margin:0}
+.cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.cols .card{margin:0}.cols>div{display:flex;flex-direction:column;gap:20px}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:#f1f5f9;color:#475569}
+.big{font-size:38px;font-weight:800;line-height:1.1}
+.bar2{height:10px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar2 i{display:block;height:100%;transition:width .3s}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:12px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#334155;margin:12px 0 5px}
+input,select{width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--pri);outline-offset:0}
+.btn{border:0;border-radius:8px;padding:9px 16px;font:600 14px system-ui;cursor:pointer;background:var(--pri);color:#fff}
+.btn:hover{filter:brightness(.92)}.btn.dk{background:#1e293b}.btn.lt{background:#eff6ff;color:#1d4ed8}.btn.rd{background:#fff1f2;color:#be123c}.btn.sm{padding:5px 11px;font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.scroll{overflow:auto;max-height:340px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:#f8fafc;text-align:left;font-size:11px;text-transform:uppercase;color:#475569;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+.plat{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}
+.act{background:#d1fae5;color:#065f46}.done{background:#e2e8f0;color:#334155}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;font:600 13px system-ui;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+svg{width:100%;height:auto;display:block}
+.flow{list-style:none;padding:0;margin:0}
+.flow li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;color:#94a3b8}
+.flow b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#f1f5f9;flex:none}
+.flow li.ok{color:var(--ink)}.flow li.ok b{background:var(--ok);color:#fff}
+.flow li.no{color:var(--bad);font-weight:600}.flow li.no b{background:var(--bad);color:#fff}
+.heat td{padding:3px 2px;text-align:center;font-size:10px;border:1px solid #fff;min-width:26px}
+.heat th{padding:3px 2px;text-align:center;font-size:10px;position:static}
+#toast{position:fixed;right:20px;bottom:20px;background:#0f172a;color:#fff;padding:11px 16px;border-radius:10px;font-weight:600;display:none;z-index:20;max-width:340px}
+#toast.err{background:var(--bad)}
+dialog{border:0;border-radius:14px;padding:24px;width:min(380px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,23,42,.5)}
+.hint{background:#f1f5f9;border-radius:8px;padding:8px 12px;font-size:12px;color:#475569;margin-top:12px}
+@media print{header,.noprint{display:none!important}body.pr .card:not(#rep){display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><div class="logo">P</div>ParkirSmart</div>
+  <nav><button data-t="dash" class="on">Dashboard</button><button data-t="pet">Petugas</button><button data-t="adm">Admin</button><span id="who"></span><button id="out" style="display:none;font-size:12px">Keluar</button></nav>
+</div></header>
+<div id="toast"></div>
+
+<main>
+<!-- DASHBOARD -->
+<section id="p-dash" class="pg on">
+  <div class="top"><h1>Ketersediaan Parkir Real-Time</h1>
+    <div class="row"><select id="simd" style="width:auto" title="Hari simulasi"></select><select id="simh" style="width:auto" title="Jam simulasi"></select><span class="badge" style="background:#ecfdf5;color:#047857">● Live <span id="clock"></span></span></div></div>
+  <div class="grid" id="cards"></div>
+  <div class="card"><div class="row"><div><h2 style="margin:0">Grafik Prediksi Okupansi</h2>
+    <p class="mut" style="margin:2px 0 0">Garis penuh: data historis dan kondisi saat ini. Garis putus-putus: proyeksi 3 jam ke depan (Historical Moving Average).</p></div></div>
+    <div class="tabs" id="ztabs" style="margin-top:12px"></div>
+    <svg id="chart" viewBox="0 0 700 280" role="img" aria-label="Grafik prediksi okupansi"></svg>
+    <p class="mut" id="fnote"></p></div>
+</section>
+
+<!-- PETUGAS -->
+<section id="p-pet" class="pg">
+  <div class="top"><h1>Form Transaksi Parkir</h1></div>
+  <div class="cols" style="grid-template-columns:minmax(280px,1fr) minmax(280px,1fr)">
+    <div>
+      <div class="card"><label style="margin-top:0">Plat Nomor</label><input id="plat" class="plat" placeholder="contoh: B 1234 XYZ" style="text-transform:uppercase">
+        <label>Jenis Kendaraan</label><select id="jenis"><option>Mobil</option><option>Motor</option></select>
+        <label>Zona Parkir</label><select id="zona"></select>
+        <div class="two"><button class="btn" id="bin">Check-In</button><button class="btn dk" id="bout">Check-Out</button></div></div>
+      <div class="card"><h2>Alur Proses Sistem</h2><p class="mut" id="flowt">Jalankan Check-In atau Check-Out untuk melihat alurnya.</p><ol class="flow" id="flow"></ol></div>
+    </div>
+    <div class="card"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">Kendaraan Aktif</h2><span class="badge" id="acount"></span></div>
+      <input id="q" placeholder="Cari plat nomor..." style="margin-bottom:10px"><div class="scroll" style="max-height:520px"><table><thead><tr><th>Plat</th><th>Zona</th><th>Masuk</th><th>Status</th><th></th></tr></thead><tbody id="abody"></tbody></table></div></div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section id="p-adm" class="pg">
+  <div class="top"><h1>Kelola Zona dan Laporan</h1><div class="noprint"><button class="btn dk sm" id="reset">Reset data demo</button> <button class="btn" id="addz">+ Tambah Zona</button></div></div>
+  <div class="card"><table><thead><tr><th>Nama Zona</th><th>Jenis</th><th>Kapasitas</th><th>Terisi</th><th style="text-align:center">Aksi</th></tr></thead><tbody id="zbody"></tbody></table></div>
+  <div class="card" id="rep"><h2>Laporan Transaksi</h2>
+    <div class="row noprint" style="justify-content:flex-start"><input type="date" id="d1" style="width:auto"><span class="mut">s/d</span><input type="date" id="d2" style="width:auto"><input id="rq" placeholder="Plat nomor (opsional)" style="width:200px">
+      <button class="btn dk" id="xpdf">Export PDF</button><button class="btn" id="xcsv">Export CSV</button></div>
+    <p class="mut" id="rinfo"></p><div class="scroll"><table><thead><tr><th>Plat</th><th>Zona</th><th>Masuk</th><th>Keluar</th><th>Durasi</th><th>Petugas</th><th>Status</th></tr></thead><tbody id="rbody"></tbody></table></div></div>
+  <div class="card noprint"><div class="row"><h2 style="margin:0">Data Historis Okupansi (dummy)</h2><div class="row"><select id="hz" style="width:auto"></select><button class="btn lt sm" id="hcsv">Unduh CSV data historis</button></div></div>
+    <p class="mut">Rata-rata okupansi (%) per hari dan jam dari 8 minggu data dummy. Ini isi tabel OCCUPANCY_AGGREGATES yang dipakai untuk prediksi.</p><div class="scroll" style="max-height:none"><table class="heat" id="heat"></table></div></div>
+  <div class="card noprint"><h2>Log Prediksi (PREDICTION_LOGS)</h2><div class="scroll" style="max-height:220px"><table><thead><tr><th>Zona</th><th>Waktu diprediksi</th><th>Okupansi prediksi</th></tr></thead><tbody id="pbody"></tbody></table></div></div>
+</section>
+</main>
+
+<dialog id="dlg-login"><h2>Masuk</h2><label style="margin-top:0">Username</label><input id="lu"><label>Password</label><input id="lp" type="password">
+  <p class="hint">Akun demo: <b>petugas</b> / petugas123 &nbsp;|&nbsp; <b>admin</b> / admin123</p><div class="two"><button class="btn lt" id="lc">Batal</button><button class="btn" id="lok">Masuk</button></div></dialog>
+<dialog id="dlg-zone"><h2 id="zt">Tambah Zona</h2><label style="margin-top:0">Nama zona</label><input id="zn"><label>Jenis kendaraan</label><select id="zj"><option>Mobil</option><option>Motor</option></select>
+  <label>Kapasitas maksimal</label><input id="zk" type="number" min="1"><div class="two"><button class="btn lt" id="zc">Batal</button><button class="btn" id="zs">Simpan</button></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const H0=6,H1=22,DAYS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],KEY='parkirsmart_v1';
+const USERS={petugas:{pw:'petugas123',role:'petugas'},admin:{pw:'admin123',role:'admin'}};
+
+/*GEN*/
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+const g=(h,m,s)=>Math.exp(-((h-m)**2)/(2*s*s));
+// pola dasar okupansi (%): puncak pagi ~10.00 dan siang ~14.00, akhir pekan lebih sepi
+function profile(jenis,dow,h){const wk=dow>=1&&dow<=5;const p=Math.max(g(h,10,2),.85*g(h,14,1.8));return (10+(jenis==='Motor'?68:78)*p)*(wk?1:.45)}
+function genRows(z,today){const r=rng(hash(z.nama)),rows=[];
+  for(let w=8;w>=1;w--)for(let d=0;d<7;d++){const dt=new Date(today);dt.setDate(dt.getDate()-w*7+d-((today.getDay()+6)%7));
+    for(let h=H0;h<=H1;h++){const v=Math.max(3,Math.min(100,Math.round(profile(z.jenis,dt.getDay(),h)+(r()-.5)*14)));
+      rows.push({zona:z.nama,jenis:z.jenis,tgl:dt.toISOString().slice(0,10),hari:dt.getDay(),jam:h,okupansi:v})}}
+  return rows}
+/*ENDGEN*/
+
+let S,me=null,pending=null,flowKind=null,selZ=null,hcache={};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pad=n=>String(n).padStart(2,'0');
+const hhmm=iso=>{const d=new Date(iso);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dtm=iso=>{const d=new Date(iso);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short'})+' '+hhmm(iso)};
+const dur=(a,b)=>{const m=Math.max(1,Math.round((new Date(b)-new Date(a))/60000));return Math.floor(m/60)+' j '+(m%60)+' m'};
+const zname=id=>(S.zones.find(z=>z.id===id)||{nama:'?'}).nama;
+const occ=id=>S.tx.filter(t=>t.zona===id&&t.status==='ACTIVE').length;
+
+function seed(){
+  const r=rng(42),zs=[{id:1,nama:'Zona A',jenis:'Mobil',kap:50},{id:2,nama:'Zona B',jenis:'Motor',kap:150}],tx=[];let n=0;
+  const pre=['B','D','F','L','AB','H'],L='ABCDEFGHJKLMNPRSTUWXYZ',pl=()=>pre[Math.floor(r()*pre.length)]+' '+(1000+Math.floor(r()*9000))+' '+L[Math.floor(r()*L.length)]+L[Math.floor(r()*L.length)]+L[Math.floor(r()*L.length)];
+  const T=(dayOff,h,m)=>{const d=today0();d.setDate(d.getDate()-dayOff);d.setHours(h,m);return d.toISOString()};
+  const used=new Set(['B 1234 XYZ','D 5678 ABC']);const uniq=()=>{let p;do p=pl();while(used.has(p));used.add(p);return p};
+  zs.forEach(z=>{const need=z.kap===50?42:110;
+    for(let i=0;i<need;i++){const first=i===0;tx.push({id:++n,plat:first?(z.id===1?'B 1234 XYZ':'D 5678 ABC'):uniq(),jenis:z.jenis,zona:z.id,user:'petugas',in:first?T(0,z.id===1?8:8,z.id===1?15:32):T(0,6+Math.floor(r()*4),Math.floor(r()*60)),out:null,status:'ACTIVE'})}});
+  for(let i=0;i<90;i++){const z=zs[r()<.4?0:1],d=1+Math.floor(r()*10),h=6+Math.floor(r()*10),m=Math.floor(r()*60),len=20+Math.floor(r()*420);
+    const a=new Date(T(d,h,m)),b=new Date(a.getTime()+len*60000);tx.push({id:++n,plat:uniq(),jenis:z.jenis,zona:z.id,user:'petugas',in:a.toISOString(),out:b.toISOString(),status:'COMPLETED'})}
+  return{zones:zs,tx,preds:[],nid:n,zid:2}}
+function load(){try{const s=localStorage.getItem(KEY);if(s){S=JSON.parse(s);return}}catch(e){}S=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className=err?'err':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2800)}
+function csv(name,rows){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+
+/* ---------- navigasi & login ---------- */
+function go(t){
+  if(t==='pet'&&!me){pending=t;return $('#dlg-login').showModal()}
+  if(t==='adm'&&(!me||me.role!=='admin')){if(me){toast('Halaman Admin hanya untuk Administrator',1);return}pending=t;return $('#dlg-login').showModal()}
+  $$('.pg').forEach(e=>e.classList.toggle('on',e.id==='p-'+t));$$('nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}
+function who(){$('#who').textContent=me?me.name+' ('+me.role+')':'Pengunjung';$('#out').style.display=me?'':'none'}
+$$('nav [data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+$('#lc').onclick=()=>$('#dlg-login').close();
+$('#lok').onclick=()=>{const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value,a=USERS[u];
+  if(!a||a.pw!==p){toast('Kredensial tidak valid',1);return}
+  me={name:u,role:a.role};$('#dlg-login').close();$('#lu').value=$('#lp').value='';who();toast('Selamat datang, '+u);go(pending||'dash');pending=null};
+$('#out').onclick=()=>{me=null;who();go('dash');toast('Anda telah keluar')};
+
+/* ---------- prediksi (Historical Moving Average) ---------- */
+function hist(z){const k=z.nama+z.jenis;return hcache[k]||(hcache[k]=genRows(z,today0()))}
+function avg(z,dow,h){const v=hist(z).filter(r=>r.hari===dow&&r.jam===h).map(r=>r.okupansi);return v.length?Math.round(v.reduce((a,b)=>a+b)/v.length):null}
+function simHour(){const v=$('#simh').value;return v==='auto'?Math.min(H1-1,Math.max(H0,new Date().getHours())):+v}
+
+/* ---------- dashboard ---------- */
+function renderDash(){
+  $('#clock').textContent=pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+  $('#cards').innerHTML=S.zones.map(z=>{const o=occ(z.id),p=Math.round(o/z.kap*100),c=p>=100?'var(--bad)':p>85?'var(--bad)':p>=70?'var(--warn)':'var(--ok)';
+    return `<div class="card"><div class="row"><div><span class="badge" style="background:#eff6ff;color:#1d4ed8">${z.jenis}</span><h2 style="margin:8px 0 0;font-size:20px">${z.nama}</h2></div><span class="badge" style="background:${c};color:#fff">${p>=100?'PENUH':p+'% Terisi'}</span></div>
+    <div style="margin-top:14px"><span class="big">${o}</span> <span class="mut" style="font-size:14px">/ ${z.kap} slot terisi</span></div><div class="bar2"><i style="width:${Math.min(p,100)}%;background:${c}"></i></div>
+    <div class="row mut"><span>Kapasitas: ${z.kap}</span><b style="color:var(--ok)">Sisa ${z.kap-o} slot</b></div></div>`}).join('');
+  if(!S.zones.find(z=>z.id===selZ))selZ=S.zones[0]?.id;
+  $('#ztabs').innerHTML=S.zones.map(z=>`<button data-z="${z.id}" class="${z.id===selZ?'on':''}">${z.nama} (${z.jenis})</button>`).join('');
+  $$('#ztabs button').forEach(b=>b.onclick=()=>{selZ=+b.dataset.z;renderDash()});
+  chart()}
+function chart(){
+  const z=S.zones.find(x=>x.id===selZ),svg=$('#chart');if(!z){svg.innerHTML='';return}
+  const h=simHour(),dow=simDow(),X0=50,DX=100,Y=v=>20+(100-v)/100*200;
+  const now=Math.round(occ(z.id)/z.kap*100);
+  const pts=[];for(let k=-3;k<=3;k++){const hh=h+k;let v=k===0?now:(hh<H0||hh>H1?null:avg(z,dow,hh));pts.push({k,hh,v})}
+  const lab=p=>p.k===0?'Sekarang':p.k<0?pad(p.hh)+':00':'+'+p.k+' jam';
+  const path=(a,b)=>pts.slice(a,b).filter(p=>p.v!==null).map((p,i)=>(i?'L':'M')+(X0+(p.k+3)*DX)+' '+Y(p.v)).join(' ');
+  let s='';for(const v of [0,25,50,75,100])s+=`<line x1="${X0}" x2="670" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="${X0-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#64748b">${v}%</text>`;
+  s+=`<path d="${path(0,4)}" fill="none" stroke="#2563eb" stroke-width="3"/><path d="${path(3,7)}" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="8 6"/>`;
+  pts.forEach(p=>{const x=X0+(p.k+3)*DX;s+=`<text x="${x}" y="250" text-anchor="middle" font-size="11" fill="#64748b">${lab(p)}</text>`;
+    if(p.v!==null)s+=`<circle cx="${x}" cy="${Y(p.v)}" r="${p.k===0?6:4}" fill="${p.k===0?'#2563eb':'#fff'}" stroke="#2563eb" stroke-width="2"/><text x="${x}" y="${Y(p.v)-10}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">${p.v}%</text>`});
+  svg.innerHTML=s;
+  const fut=pts.filter(p=>p.k>0&&p.v!==null);
+  $('#fnote').textContent=`Jam simulasi ${pad(h)}:00, hari ${DAYS[dow]}. Proyeksi = rata-rata okupansi pada ${DAYS[dow]} jam yang sama dari 8 minggu terakhir (n=8). ${fut.length<3?'Di luar jam operasional (06:00-22:00) proyeksi tidak tersedia.':''}`;
+  fut.forEach(p=>{const ts=new Date().toISOString().slice(0,10)+' '+pad(p.hh)+':00',key=z.nama+ts;if(!S.preds.some(x=>x.key===key&&x.val===p.v)){S.preds.unshift({key,zona:z.nama,ts,val:p.v});S.preds=S.preds.slice(0,40);save()}})}
+$('#simh').innerHTML='<option value="auto">Jam: otomatis</option>'+Array.from({length:H1-H0},(_,i)=>`<option value="${H0+i}">Simulasi ${pad(H0+i)}:00</option>`).join('');
+$('#simd').innerHTML='<option value="auto">Hari: otomatis</option>'+[1,2,3,4,5,6,0].map(d=>`<option value="${d}">Simulasi ${DAYS[d]}</option>`).join('');
+$('#simh').onchange=$('#simd').onchange=chart;
+function simDow(){const v=$('#simd').value;return v==='auto'?new Date().getDay():+v}
+
+/* ---------- petugas ---------- */
+const FLOW={in:['Validasi input (plat, jenis, zona)','Cek kapasitas zona','Simpan transaksi (status ACTIVE)','Slot terisi +1','Dashboard diperbarui'],
+  out:['Cari transaksi berstatus ACTIVE','Catat waktu keluar dan hitung durasi','Ubah status menjadi COMPLETED','Slot terisi -1','Dashboard diperbarui']};
+function showFlow(kind,done,fail,msg){flowKind=kind;$('#flowt').textContent=(kind==='in'?'Alur Check-In (FR-003)':'Alur Check-Out (FR-004)')+(msg?': '+msg:'');
+  $('#flow').innerHTML=FLOW[kind].map((t,i)=>`<li class="${i<done?'ok':i===fail?'no':''}"><b>${i<done?'✓':i===fail?'✕':i+1}</b><span>${t}</span></li>`).join('')}
+function normPlat(s){s=s.toUpperCase().replace(/[^A-Z0-9]/g,'');const m=s.match(/^([A-Z]{1,2})(\d{1,4})([A-Z]{1,3})$/);return m?m[1]+' '+m[2]+' '+m[3]:null}
+function zoneOpts(){$('#zona').innerHTML=S.zones.map(z=>`<option value="${z.id}">${z.nama} (${z.jenis}) - sisa ${z.kap-occ(z.id)}</option>`).join('');syncJenis()}
+function syncJenis(){const z=S.zones.find(x=>x.id===+$('#zona').value);if(z)$('#jenis').value=z.jenis}
+$('#zona').onchange=syncJenis;
+function checkIn(){
+  const raw=$('#plat').value,plat=normPlat(raw),z=S.zones.find(x=>x.id===+$('#zona').value),jenis=$('#jenis').value;
+  const bad=m=>{showFlow('in',0,0,m);toast(m,1)};
+  if(!plat)return bad('Format plat tidak valid (contoh: B 1234 XYZ)');
+  if(!z)return bad('Belum ada zona parkir');
+  if(S.tx.some(t=>t.plat===plat&&t.status==='ACTIVE'))return bad(plat+' sudah berstatus ACTIVE');
+  if(jenis!==z.jenis)return bad('Jenis kendaraan tidak sesuai dengan '+z.nama+' ('+z.jenis+')');
+  if(occ(z.id)>=z.kap){showFlow('in',1,1,z.nama+' penuh, input ditolak');toast(z.nama+' penuh. Check-in ditolak.',1);return}
+  S.tx.unshift({id:++S.nid,plat,jenis,zona:z.id,user:me.name,in:new Date().toISOString(),out:null,status:'ACTIVE'});save();
+  $('#plat').value='';showFlow('in',5,-1,plat);render();toast('Check-In berhasil: '+plat+' di '+z.nama)}
+function checkOut(p){
+  const plat=normPlat(p!==undefined?p:$('#plat').value);
+  if(!plat){showFlow('out',0,0,'plat tidak valid');return toast('Masukkan plat nomor yang valid',1)}
+  const t=S.tx.find(x=>x.plat===plat&&x.status==='ACTIVE');
+  if(!t){showFlow('out',0,0,plat+' tidak berstatus ACTIVE');return toast(plat+' tidak ditemukan atau sudah keluar',1)}
+  t.out=new Date().toISOString();t.status='COMPLETED';save();$('#plat').value='';showFlow('out',5,-1,plat+', durasi '+dur(t.in,t.out));render();toast('Check-Out berhasil: '+plat+' ('+dur(t.in,t.out)+')')}
+$('#bin').onclick=checkIn;$('#bout').onclick=()=>checkOut();
+$('#plat').onkeydown=e=>{if(e.key==='Enter')checkIn()};
+function renderPet(){zoneOpts();const q=$('#q').value.trim().toUpperCase().replace(/\s/g,''),a=S.tx.filter(t=>t.status==='ACTIVE');
+  const f=a.filter(t=>!q||t.plat.replace(/\s/g,'').includes(q)).slice(0,150);
+  $('#acount').textContent=a.length+' Aktif';
+  $('#abody').innerHTML=f.map(t=>`<tr><td class="plat">${t.plat}</td><td>${zname(t.zona)}</td><td>${hhmm(t.in)}</td><td><span class="pill act">ACTIVE</span></td><td><button class="btn dk sm" data-o="${t.plat}">Check-Out</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Tidak ada kendaraan.</td></tr>';
+  $$('#abody [data-o]').forEach(b=>b.onclick=()=>checkOut(b.dataset.o))}
+$('#q').oninput=renderPet;
+
+/* ---------- admin ---------- */
+let editId=null;
+function renderAdm(){
+  $('#zbody').innerHTML=S.zones.map(z=>`<tr><td><b>${z.nama}</b></td><td>${z.jenis}</td><td>${z.kap}</td><td>${occ(z.id)}</td><td style="text-align:center"><button class="btn lt sm" data-e="${z.id}">Ubah</button> <button class="btn rd sm" data-d="${z.id}">Hapus</button></td></tr>`).join('');
+  $$('#zbody [data-e]').forEach(b=>b.onclick=()=>openZ(+b.dataset.e));$$('#zbody [data-d]').forEach(b=>b.onclick=()=>delZ(+b.dataset.d));
+  report();heat();
+  $('#pbody').innerHTML=S.preds.slice(0,8).map(p=>`<tr><td>${p.zona}</td><td>${p.ts}</td><td>${p.val}%</td></tr>`).join('')||'<tr><td colspan="3" class="mut">Belum ada prediksi dihitung. Buka tab Dashboard.</td></tr>'}
+function openZ(id){editId=id;const z=S.zones.find(x=>x.id===id);$('#zt').textContent=z?'Ubah Zona':'Tambah Zona';$('#zn').value=z?z.nama:'';$('#zj').value=z?z.jenis:'Mobil';$('#zk').value=z?z.kap:'';$('#dlg-zone').showModal()}
+$('#addz').onclick=()=>openZ(null);$('#zc').onclick=()=>$('#dlg-zone').close();
+$('#zs').onclick=()=>{const nama=$('#zn').value.trim(),jenis=$('#zj').value,kap=parseInt($('#zk').value,10);
+  if(!nama||!(kap>0))return toast('Nama dan kapasitas (angka > 0) wajib diisi',1);
+  if(S.zones.some(z=>z.nama.toLowerCase()===nama.toLowerCase()&&z.id!==editId))return toast('Nama zona sudah dipakai',1);
+  if(editId){const z=S.zones.find(x=>x.id===editId);if(kap<occ(z.id))return toast('Kapasitas tidak boleh di bawah jumlah terisi ('+occ(z.id)+')',1);Object.assign(z,{nama,jenis,kap})}
+  else S.zones.push({id:++S.zid,nama,jenis,kap});
+  save();$('#dlg-zone').close();render();toast('Zona tersimpan')};
+function delZ(id){if(occ(id)>0)return toast('Zona masih berisi kendaraan ACTIVE, tidak bisa dihapus',1);
+  if(!confirm('Hapus '+zname(id)+'?'))return;S.zones=S.zones.filter(z=>z.id!==id);save();render();toast('Zona dihapus')}
+function repRows(){const a=$('#d1').value,b=$('#d2').value,q=$('#rq').value.toUpperCase().replace(/\s/g,'');
+  return S.tx.filter(t=>{const d=t.in.slice(0,10);const dl=new Date(t.in);const ds=dl.getFullYear()+'-'+pad(dl.getMonth()+1)+'-'+pad(dl.getDate());return(!a||ds>=a)&&(!b||ds<=b)&&(!q||t.plat.replace(/\s/g,'').includes(q))})}
+function report(){const r=repRows();$('#rinfo').textContent=r.length+' transaksi ditemukan'+(r.length>200?' (menampilkan 200 pertama)':'');
+  $('#rbody').innerHTML=r.slice(0,200).map(t=>`<tr><td class="plat">${t.plat}</td><td>${zname(t.zona)}</td><td>${dtm(t.in)}</td><td>${t.out?dtm(t.out):'-'}</td><td>${t.out?dur(t.in,t.out):'-'}</td><td>${t.user}</td><td><span class="pill ${t.status==='ACTIVE'?'act':'done'}">${t.status}</span></td></tr>`).join('')}
+['d1','d2','rq'].forEach(i=>$('#'+i).oninput=report);
+$('#xcsv').onclick=()=>csv('laporan_transaksi.csv',[['plat','zona','masuk','keluar','durasi','petugas','status']].concat(repRows().map(t=>[t.plat,zname(t.zona),t.in,t.out||'',t.out?dur(t.in,t.out):'',t.user,t.status])));
+$('#xpdf').onclick=()=>{document.body.classList.add('pr');window.print();setTimeout(()=>document.body.classList.remove('pr'),500)};
+function heat(){const hz=$('#hz');hz.innerHTML=S.zones.map(z=>`<option value="${z.id}">${z.nama} (${z.jenis})</option>`).join('');if(hz.dataset.v&&S.zones.some(z=>z.id===+hz.dataset.v))hz.value=hz.dataset.v;hz.dataset.v=hz.value;
+  const z=S.zones.find(x=>x.id===+hz.value);if(!z){$('#heat').innerHTML='';return}
+  let h='<tr><th></th>'+Array.from({length:H1-H0+1},(_,i)=>'<th>'+pad(H0+i)+'</th>').join('')+'</tr>';
+  [1,2,3,4,5,6,0].forEach(d=>{h+='<tr><th>'+DAYS[d]+'</th>'+Array.from({length:H1-H0+1},(_,i)=>{const v=avg(z,d,H0+i);return `<td style="background:rgba(37,99,235,${(v/100).toFixed(2)});color:${v>55?'#fff':'#0f172a'}">${v}</td>`}).join('')+'</tr>'});
+  $('#heat').innerHTML=h}
+$('#hz').onchange=e=>{e.target.dataset.v=e.target.value;heat()};
+$('#hcsv').onclick=()=>{const z=S.zones.find(x=>x.id===+$('#hz').value);if(!z)return;csv('okupansi_historis_'+z.nama.replace(/\s/g,'_')+'.csv',[['zone_name','vehicle_type','date','day_of_week','hour_of_day','occupancy_rate']].concat(hist(z).map(r=>[r.zona,r.jenis,r.tgl,r.hari,r.jam,r.okupansi])))};
+$('#reset').onclick=()=>{if(!confirm('Kembalikan semua data ke kondisi awal demo?'))return;try{localStorage.removeItem(KEY)}catch(e){}hcache={};S=seed();save();render();toast('Data demo direset')};
+
+/* ---------- render & init ---------- */
+function render(){renderDash();renderPet();if($('#p-adm').classList.contains('on'))renderAdm()}
+(function init(){load();const t=new Date(),f=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),w=new Date(t);w.setDate(w.getDate()-10);
+  $('#d1').value=f(w);$('#d2').value=f(t);who();showFlow('in',0,-1);$('#flowt').textContent='Jalankan Check-In atau Check-Out untuk melihat alurnya.';render();setInterval(renderDash,30000)})();
+</script>
+</body>
+</html>
